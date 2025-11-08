@@ -1,0 +1,61 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold">User Management</h1>
+    <%= link_to "New User", new_admin_user_path, class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+  </div>
+
+  <% if @users.any? %>
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owned Risks</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned Actions</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @users.each do |user| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4">
+                <%= link_to user.email, admin_user_path(user), class: "text-blue-600 hover:text-blue-800 font-medium" %>
+              </td>
+              <td class="px-6 py-4">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full capitalize
+                  <%= user.role == 'admin' ? 'bg-purple-100 text-purple-800' :
+                      user.role == 'manager' ? 'bg-blue-100 text-blue-800' :
+                      user.role == 'contributor' ? 'bg-green-100 text-green-800' :
+                      'bg-gray-100 text-gray-800' %>">
+                  <%= user.role %>
+                </span>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-900">
+                <%= user.department&.name || "N/A" %>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-900">
+                <%= user.owned_risks.count %>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-900">
+                <%= user.assigned_mitigation_actions.count %>
+              </td>
+              <td class="px-6 py-4 text-sm font-medium">
+                <%= link_to "View", admin_user_path(user), class: "text-blue-600 hover:text-blue-900 mr-3" %>
+                <%= link_to "Edit", edit_admin_user_path(user), class: "text-green-600 hover:text-green-900 mr-3" %>
+                <% unless user == current_user %>
+                  <%= link_to "Delete", admin_user_path(user), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "text-red-600 hover:text-red-900" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-lg shadow p-8 text-center">
+      <p class="text-gray-500 mb-4">No users found.</p>
+    </div>
+  <% end %>
+</div>

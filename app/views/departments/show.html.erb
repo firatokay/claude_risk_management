@@ -1,0 +1,85 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="mb-6">
+    <%= link_to "← Back to Departments", departments_path, class: "text-blue-600 hover:text-blue-800" %>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+    <div class="flex justify-between items-start mb-4">
+      <div>
+        <h1 class="text-3xl font-bold mb-2"><%= @department.name %></h1>
+        <p class="text-gray-600"><%= @department.description %></p>
+      </div>
+      <div class="flex gap-2">
+        <%= link_to "Edit", edit_department_path(@department), class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+        <%= link_to "Delete", department_path(@department), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700" %>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t">
+      <div>
+        <h3 class="text-sm font-semibold text-gray-500 uppercase mb-1">Total Users</h3>
+        <p class="text-2xl font-bold text-gray-900"><%= @users.count %></p>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-gray-500 uppercase mb-1">Total Risks</h3>
+        <p class="text-2xl font-bold text-gray-900"><%= @risks.count %></p>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-gray-500 uppercase mb-1">Active Risks</h3>
+        <p class="text-2xl font-bold text-blue-600"><%= @risks.where.not(status: 'closed').count %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">Users in Department</h2>
+
+      <% if @users.any? %>
+        <div class="space-y-3">
+          <% @users.each do |user| %>
+            <div class="border rounded p-3 hover:bg-gray-50">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="font-semibold text-gray-900"><%= user.email %></p>
+                  <p class="text-sm text-gray-600 capitalize">Role: <%= user.role %></p>
+                </div>
+                <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800 capitalize">
+                  <%= user.role %>
+                </span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-gray-500 text-sm">No users assigned to this department.</p>
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">Risks in Department</h2>
+
+      <% if @risks.any? %>
+        <div class="space-y-3">
+          <% @risks.each do |risk| %>
+            <div class="border rounded p-3 hover:bg-gray-50">
+              <%= link_to risk.title, risk_path(risk), class: "font-semibold text-blue-600 hover:text-blue-800 block mb-1" %>
+              <div class="flex justify-between items-center text-sm">
+                <span class="px-2 py-1 rounded-full text-xs font-semibold
+                  <%= risk.severity == 'critical' ? 'bg-red-100 text-red-800' :
+                      risk.severity == 'high' ? 'bg-orange-100 text-orange-800' :
+                      risk.severity == 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                      'bg-green-100 text-green-800' %>">
+                  <%= risk.severity.capitalize %>
+                </span>
+                <span class="text-gray-600 capitalize"><%= risk.status.humanize %></span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-gray-500 text-sm">No risks in this department.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,61 @@
+<%= form_with(model: risk, class: "space-y-6") do |form| %>
+  <% if risk.errors.any? %>
+    <div class="bg-red-50 border border-red-200 rounded p-4">
+      <h2 class="text-red-800 font-semibold mb-2"><%= pluralize(risk.errors.count, "error") %> prohibited this risk from being saved:</h2>
+      <ul class="list-disc list-inside text-red-700">
+        <% risk.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :title, class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= form.text_field :title, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "Enter risk title" %>
+  </div>
+
+  <div>
+    <%= form.label :description, class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= form.text_area :description, rows: 5, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "Describe the risk in detail" %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div>
+      <%= form.label :severity, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= form.select :severity, Risk::SEVERITIES.map { |s| [s.capitalize, s] }, { prompt: "Select severity" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+    </div>
+
+    <div>
+      <%= form.label :likelihood, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= form.select :likelihood, Risk::LIKELIHOODS.map { |l| [l.capitalize, l] }, { prompt: "Select likelihood" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+    </div>
+
+    <div>
+      <%= form.label :status, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= form.select :status, Risk::STATUSES.map { |s| [s.humanize, s] }, { prompt: "Select status" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :impact, class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= form.text_area :impact, rows: 3, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500", placeholder: "Describe the potential impact" %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <%= form.label :category_id, "Category", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= form.collection_select :category_id, @categories, :id, :name, { prompt: "Select category" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+    </div>
+
+    <div>
+      <%= form.label :department_id, "Department", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= form.collection_select :department_id, @departments, :id, :name, { prompt: "Select department" }, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+    </div>
+  </div>
+
+  <div class="flex gap-3">
+    <%= form.submit class: "bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 cursor-pointer" %>
+    <%= link_to "Cancel", risks_path, class: "bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400" %>
+  </div>
+<% end %>

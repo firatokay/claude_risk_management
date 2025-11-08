@@ -1,0 +1,327 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold mb-6">Risk Management Dashboard</h1>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-gray-500 text-sm font-semibold uppercase">Total Risks</h3>
+      <p class="text-3xl font-bold text-gray-800 mt-2"><%= @total_risks %></p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-gray-500 text-sm font-semibold uppercase">Active Risks</h3>
+      <p class="text-3xl font-bold text-blue-600 mt-2"><%= @active_risks %></p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-gray-500 text-sm font-semibold uppercase">Critical Risks</h3>
+      <p class="text-3xl font-bold text-red-600 mt-2"><%= @critical_risks %></p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-gray-500 text-sm font-semibold uppercase">Overdue Actions</h3>
+      <p class="text-3xl font-bold text-orange-600 mt-2"><%= @overdue_actions %></p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">
+        Risks by Severity
+        <% if @risks_by_severity.any? %>
+          <span class="text-xs font-normal text-gray-500">(click to filter)</span>
+        <% end %>
+      </h2>
+      <% if @risks_by_severity.any? %>
+        <canvas id="severityChart" class="max-h-64" title="Click to filter risks by severity"></canvas>
+      <% else %>
+        <p class="text-gray-500">No risks recorded yet.</p>
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">
+        Risks by Status
+        <% if @risks_by_status.any? %>
+          <span class="text-xs font-normal text-gray-500">(click to filter)</span>
+        <% end %>
+      </h2>
+      <% if @risks_by_status.any? %>
+        <canvas id="statusChart" class="max-h-64" title="Click to filter risks by status"></canvas>
+      <% else %>
+        <p class="text-gray-500">No risks recorded yet.</p>
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">
+        Risks by Department
+        <% if @risks_by_department.any? %>
+          <span class="text-xs font-normal text-gray-500">(click to filter)</span>
+        <% end %>
+      </h2>
+      <% if @risks_by_department.any? %>
+        <canvas id="departmentChart" class="max-h-64" title="Click to filter risks by department"></canvas>
+      <% else %>
+        <p class="text-gray-500">No risks recorded yet.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold">Recent Risks</h2>
+      <%= link_to "View All Risks", risks_path, class: "text-blue-600 hover:text-blue-800" %>
+    </div>
+
+    <% if @recent_risks.any? %>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Title</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Severity</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Owner</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @recent_risks.each do |risk| %>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <%= link_to risk.title, risk_path(risk), class: "text-blue-600 hover:text-blue-800" %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap"><%= risk.category.name %></td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                    <%= risk.severity == 'critical' ? 'bg-red-100 text-red-800' :
+                        risk.severity == 'high' ? 'bg-orange-100 text-orange-800' :
+                        risk.severity == 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-green-100 text-green-800' %>">
+                    <%= risk.severity.capitalize %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap capitalize"><%= risk.status %></td>
+                <td class="px-6 py-4 whitespace-nowrap"><%= risk.owner.email %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-gray-500">No risks have been created yet.</p>
+      <%= link_to "Create Your First Risk", new_risk_path, class: "mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+    <% end %>
+  </div>
+
+  <div class="mt-6">
+    <%= link_to "New Risk", new_risk_path, class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+    <%= link_to "Categories", categories_path, class: "bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 ml-2" %>
+    <%= link_to "Departments", departments_path, class: "bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 ml-2" %>
+    <% if current_user.admin? %>
+      <%= link_to "Manage Users", admin_users_path, class: "bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 ml-2" %>
+    <% end %>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Severity Chart - Doughnut Chart with click handler
+  <% if @risks_by_severity.any? %>
+    const severityCtx = document.getElementById('severityChart');
+    if (severityCtx) {
+      const severityLabels = <%= raw @risks_by_severity.keys.to_json %>;
+
+      new Chart(severityCtx, {
+        type: 'doughnut',
+        data: {
+          labels: <%= raw @risks_by_severity.keys.map(&:capitalize).to_json %>,
+          datasets: [{
+            data: <%= raw @risks_by_severity.values.to_json %>,
+            backgroundColor: [
+              '#10B981', // low - green
+              '#F59E0B', // medium - yellow
+              '#F97316', // high - orange
+              '#EF4444'  // critical - red
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              const severity = severityLabels[index];
+              window.location.href = '/risks?severity=' + encodeURIComponent(severity);
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 15,
+                font: {
+                  size: 12
+                }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed || 0;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = ((value / total) * 100).toFixed(1);
+                  return label + ': ' + value + ' (' + percentage + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Add cursor pointer style
+      severityCtx.style.cursor = 'pointer';
+    }
+  <% end %>
+
+  // Status Chart - Bar Chart with click handler
+  <% if @risks_by_status.any? %>
+    const statusCtx = document.getElementById('statusChart');
+    if (statusCtx) {
+      const statusLabels = <%= raw @risks_by_status.keys.to_json %>;
+
+      new Chart(statusCtx, {
+        type: 'bar',
+        data: {
+          labels: <%= raw @risks_by_status.keys.map(&:humanize).to_json %>,
+          datasets: [{
+            label: 'Number of Risks',
+            data: <%= raw @risks_by_status.values.to_json %>,
+            backgroundColor: [
+              '#3B82F6', // identified - blue
+              '#8B5CF6', // assessed - purple
+              '#10B981', // mitigated - green
+              '#6B7280'  // closed - gray
+            ],
+            borderWidth: 0,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              const status = statusLabels[index];
+              window.location.href = '/risks?status=' + encodeURIComponent(status);
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return 'Risks: ' + context.parsed.y;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              },
+              grid: {
+                color: '#f3f4f6'
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+
+      // Add cursor pointer style
+      statusCtx.style.cursor = 'pointer';
+    }
+  <% end %>
+
+  // Department Chart - Bar Chart with click handler
+  <% if @risks_by_department.any? %>
+    const departmentCtx = document.getElementById('departmentChart');
+    if (departmentCtx) {
+      const departmentNames = <%= raw @risks_by_department.keys.to_json %>;
+      const departmentData = <%= raw @risks_by_department.values.map { |v| v[:count] }.to_json %>;
+      const departmentIds = <%= raw @risks_by_department.values.map { |v| v[:id] }.to_json %>;
+
+      new Chart(departmentCtx, {
+        type: 'bar',
+        data: {
+          labels: departmentNames,
+          datasets: [{
+            label: 'Number of Risks',
+            data: departmentData,
+            backgroundColor: '#3B82F6',
+            borderWidth: 0,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          indexAxis: 'y',
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              const departmentId = departmentIds[index];
+              window.location.href = '/risks?department_id=' + encodeURIComponent(departmentId);
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return 'Risks: ' + context.parsed.x;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              },
+              grid: {
+                color: '#f3f4f6'
+              }
+            },
+            y: {
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+
+      // Add cursor pointer style
+      departmentCtx.style.cursor = 'pointer';
+    }
+  <% end %>
+});
+</script>
